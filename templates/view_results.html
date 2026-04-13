@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Results — Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Exam <span class="accent">Results</span></h1>
+    <p>{{ results|length }} users attempted exams.</p>
+</div>
+
+<div class="admin-nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-back">← Dashboard</a>
+</div>
+
+{% if results %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Subjects</th>
+                <th>Scores</th>
+                <th>Percentage</th>
+                <th>Status</th>
+                <th>Submitted At</th>
+            </tr>
+        </thead>
+
+  <tbody>
+    {% for username, user_results in results.items() %}
+    <tr>
+        <td><strong>{{ username }}</strong></td>
+
+        <td colspan="5">
+            <table style="width:100%">
+                {% for r in user_results %}
+                <tr>
+                    <td>{{ r.subject }}</td>
+                    <td>{{ r.score }} / {{ r.total }}</td>
+                    <td>{{ r.percentage }}%</td>
+                    <td>
+                        {% if r.percentage >= 70 %}
+                            Pass
+                        {% elif r.percentage >= 40 %}
+                            Average
+                        {% else %}
+                            Fail
+                        {% endif %}
+                    </td>
+                    <td>{{ r.submitted_at[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📊</div>
+    <p>No exam results yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

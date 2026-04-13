@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject }} Exam — ExamPortal{% endblock %}
+
+{% block navbar %}
+<!-- Minimal navbar during exam -->
+<nav class="navbar navbar--exam">
+    <a href="#" class="nav-brand"><span class="brand-icon">⬡</span> ExamPortal</a>
+    <div class="exam-info">
+        <span class="exam-subject-tag">{{ subject }}</span>
+        <div class="timer-wrap">
+            <span class="timer-label">Time Left</span>
+            <span id="timer" class="timer-display">10:00</span>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    <div class="exam-header">
+        <h2>{{ subject }} Examination</h2>
+        <p>Answer all {{ mcq_count + writing_count }} questions carefully. The exam will auto-submit when time expires.</p>
+    </div>
+
+    <form id="examForm" method="POST" action="{{ url_for('submit_exam') }}">
+
+        <!-- MCQ Section -->
+        <div class="section-heading">
+            <span class="section-badge">MCQ</span>
+            Multiple Choice Questions
+            <span class="section-meta">1 point each</span>
+        </div>
+
+        {% for i in range(mcq_count) %}
+        {% set q = questions[i] %}
+        <div class="question-card" id="qcard_{{ q.id }}">
+            <div class="question-num">Q{{ i + 1 }}</div>
+            <div class="question-body">
+                <p class="question-text">{{ q.question_text }}</p>
+                <div class="options-grid">
+                    {% for opt, label in [('option_a','A'), ('option_b','B'), ('option_c','C'), ('option_d','D')] %}
+                    <label class="option-label" for="opt_{{ q.id }}_{{ label }}">
+                        <input type="radio"
+                               id="opt_{{ q.id }}_{{ label }}"
+                               name="q_{{ q.id }}"
+                               value="{{ label }}"
+                               onchange="markAnswered('qcard_{{ q.id }}')">
+                        <span class="option-badge">{{ label }}</span>
+                        <span>{{ q[opt] }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Writing Section -->
+        <div class="section-heading">
+            <span class="section-badge section-badge--writing">Writing</span>
+            Written Answer Questions
+            <span class="section-meta">Partial marks based on keywords</span>
+        </div>
+
+        {% for i in range(writing_count) %}
+        {% set q = questions[mcq_count + i] %}
+        <div class="question-card" id="qcard_{{ q.id }}">
+            <div class="question-num">Q{{ mcq_count + i + 1 }}</div>
+            <div class="question-body">
+                <p class="question-text">{{ q.question_text }}</p>
+                <textarea name="q_{{ q.id }}"
+                          class="writing-area"
+                          placeholder="Type your answer here..."
+                          rows="4"
+                          oninput="markAnswered('qcard_{{ q.id }}')"></textarea>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="exam-actions">
+            <button type="button" onclick="confirmSubmit()" class="btn btn-submit">
+                ✓ Submit Exam
+            </button>
+            <p class="submit-note">Review all answers before submitting. You cannot go back after submission.</p>
+        </div>
+    </form>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+        <h3>Submit Exam?</h3>
+        <p>Are you sure you want to submit? This action cannot be undone.</p>
+        <div class="modal-actions">
+            <button onclick="document.getElementById('confirmModal').style.display='none'" class="btn btn-outline">Cancel</button>
+            <button onclick="document.getElementById('examForm').submit()" class="btn">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ── Countdown Timer ──
+    let totalQuestions = {{ total_questions }};
+    let totalSeconds = totalQuestions * 60; // 1 min per question
+
+    const timerEl = document.getElementById('timer');
+
+    const timerInterval = setInterval(() => {
+        totalSeconds--;
+
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerEl.textContent = '0:00';
+            // Auto-submit
+            document.getElementById('examForm').submit();
+            return;
+        }
+
+        const m = Math.floor(totalSeconds / 60);
+        const s = totalSeconds % 60;
+        timerEl.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+
+        // Turn red in last 2 minutes
+        if (totalSeconds <= 120) {
+            timerEl.classList.add('timer-urgent');
+        }
+    }, 1000);
+
+    // ── Mark answered questions ──
+    function markAnswered(cardId) {
+        document.getElementById(cardId).classList.add('question-card--answered');
+    }
+
+    // ── Confirm submit modal ──
+    function confirmSubmit() {
+        document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    // Warn before leaving exam
+    window.onbeforeunload = function() {
+        return 'Your exam is still in progress. Are you sure you want to leave?';
+    };
+
+    // Don't warn on form submit
+    document.getElementById('examForm').addEventListener('submit', () => {
+        window.onbeforeunload = null;
+    });
+</script>
+{% endblock %}

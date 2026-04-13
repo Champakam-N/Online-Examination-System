@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ExamPortal{% endblock %}</title>
+
+```
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Main CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+{% block head %}{% endblock %}
+```
+
+</head>
+
+<body>
+
+```
+<!-- ================= NAVBAR ================= -->
+{% block navbar %}
+<nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">
+        <span class="brand-icon">⬡</span> ExamPortal
+    </a>
+
+    <div class="nav-links">
+
+        <!-- ✅ ADMIN LOGGED IN -->
+        {% if session.get('admin_id') %}
+
+            <span class="nav-user">🛡 {{ session['admin_username'] }}</span>
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Panel</a>
+            <a href="{{ url_for('index') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('admin_logout') }}" class="nav-link nav-link--danger">Logout</a>
+
+        <!-- ✅ USER LOGGED IN -->
+        {% elif session.get('user_id') %}
+
+            <span class="nav-user">👤 {{ session['username'] }}</span>
+            <a href="{{ url_for('index') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="nav-link nav-link--danger">Logout</a>
+
+        <!-- ✅ DEFAULT (NOT LOGGED IN) -->
+        {% else %}
+
+    
+            <a href="{{ url_for('index') }}" class="nav-link">Dashboard</a>
+          
+
+        {% endif %}
+
+    </div>
+</nav>
+{% endblock %}
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <p>© 2026 ExamPortal — Built with Flask & SQLite</p>
+</footer>
+```
+
+</body>
+</html>

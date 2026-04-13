@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}ExamPortal — Online Examination System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-badge">Online Examination System</div>
+    
+    <h1 class="hero-title">
+        Welcome to <span class="accent">ExamPortal</span>
+    </h1>
+    
+    <p class="hero-sub">
+        Choose your portal to continue
+    </p>
+
+    <div class="hero-actions">
+        <!-- USER BUTTON -->
+        <a href="{{ url_for('login') }}" class="btn btn-lg">
+            👤 User Portal
+        </a>
+
+        <!-- ADMIN BUTTON -->
+        <a href="{{ url_for('admin_login') }}" class="btn btn-lg btn-outline">
+            🛡 Admin Portal
+        </a>
+    </div>
+</div>
+{% endblock %}

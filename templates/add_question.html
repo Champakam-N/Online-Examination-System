@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Add Question — Admin{% endblock %}
+
+{% block head %}
+<script>
+function toggleFields() {
+    const type = document.getElementById('question_type').value;
+    document.getElementById('mcq_fields').style.display = type === 'MCQ' ? 'block' : 'none';
+    document.getElementById('writing_fields').style.display = type === 'Writing' ? 'block' : 'none';
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Add <span class="accent">Question</span></h1>
+    <p>Add MCQ or writing questions for any subject.</p>
+</div>
+
+<div class="admin-nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-back">← Dashboard</a>
+    <a href="{{ url_for('view_questions') }}" class="nav-back">View All Questions</a>
+</div>
+
+{% if success %}
+<div class="alert alert-success">✓ Question added successfully!</div>
+{% endif %}
+
+<div class="form-card">
+    <form method="POST" action="{{ url_for('add_question') }}">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Subject</label>
+                <select name="subject" required>
+                    {% for s in subjects %}
+                    <option value="{{ s }}">{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Question Type</label>
+                <select id="question_type" name="question_type" onchange="toggleFields()" required>
+                    <option value="MCQ">MCQ — Multiple Choice</option>
+                    <option value="Writing">Writing — Short Answer</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Question Text</label>
+            <textarea name="question_text" rows="3" placeholder="Enter the question..." required></textarea>
+        </div>
+
+        <!-- MCQ Fields -->
+        <div id="mcq_fields">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Option A</label>
+                    <input type="text" name="option_a" placeholder="Option A">
+                </div>
+                <div class="form-group">
+                    <label>Option B</label>
+                    <input type="text" name="option_b" placeholder="Option B">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Option C</label>
+                    <input type="text" name="option_c" placeholder="Option C">
+                </div>
+                <div class="form-group">
+                    <label>Option D</label>
+                    <input type="text" name="option_d" placeholder="Option D">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Correct Answer</label>
+                <select name="correct_answer">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Writing Fields -->
+        <div id="writing_fields" style="display:none">
+            <div class="form-group">
+                <label>Evaluation Keywords <span class="hint">(comma-separated)</span></label>
+                <input type="text" name="keywords" placeholder="e.g., inheritance, polymorphism, encapsulation">
+                <small class="field-help">Answers will be scored based on how many keywords they contain.</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Add Question</button>
+            <a href="{{ url_for('add_question') }}" class="btn btn-outline">Reset</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

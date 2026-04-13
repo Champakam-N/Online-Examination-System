@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Result — ExamPortal{% endblock %}
+
+{% block content %}
+<div class="result-container">
+
+    <!-- Score Hero -->
+    <div class="score-hero {% if percentage >= 70 %}score-hero--pass{% elif percentage >= 40 %}score-hero--avg{% else %}score-hero--fail{% endif %}">
+        <div class="score-label">Your Score</div>
+        <div class="score-value">{{ score }} / {{ total }}</div>
+        <div class="score-pct">{{ percentage }}%</div>
+        <div class="score-subject">{{ subject }} Examination</div>
+        <div class="score-grade">
+            {% if percentage >= 85 %}🏆 Excellent!
+            {% elif percentage >= 70 %}✅ Passed
+            {% elif percentage >= 40 %}⚠️ Average
+            {% else %}❌ Needs Improvement
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Answer Review -->
+    <div class="review-section">
+        <h3 class="review-title">Detailed Review</h3>
+
+        {% for d in details %}
+        <div class="review-card review-card--{{ 'correct' if d.is_correct else ('partial' if d.type == 'Writing' and d.points_earned > 0 else 'wrong') }}">
+            <div class="review-header">
+                <span class="review-badge">{{ d.type }}</span>
+                <span class="review-points">+{{ d.points_earned }} pts</span>
+            </div>
+            <p class="review-q">{{ d.text }}</p>
+
+            {% if d.type == 'MCQ' %}
+                <div class="review-answers">
+                    <div class="ans-row">
+                        <span class="ans-label">Your Answer:</span>
+                        <span class="ans-value {% if d.is_correct %}ans-correct{% else %}ans-wrong{% endif %}">
+                            {{ d.user_answer if d.user_answer else '— Not answered —' }}
+                        </span>
+                    </div>
+                    {% if not d.is_correct %}
+                    <div class="ans-row">
+                        <span class="ans-label">Correct Answer:</span>
+                        <span class="ans-value ans-correct">{{ d.correct_answer }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="options-review">
+                        {% for opt, label in [('option_a','A'), ('option_b','B'), ('option_c','C'), ('option_d','D')] %}
+                        <span class="opt-pill
+                            {% if label == d.correct_answer %}opt-pill--correct
+                            {% elif label == d.user_answer and not d.is_correct %}opt-pill--wrong
+                            {% endif %}">
+                            <b>{{ label }}.</b> {{ d[opt] }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- Writing Review -->
+                <div class="review-answers">
+                    <div class="ans-row">
+                        <span class="ans-label">Your Answer:</span>
+                        <span class="ans-value">{{ d.user_answer if d.user_answer else '— Not answered —' }}</span>
+                    </div>
+                    <div class="keywords-row">
+                        <span class="ans-label">Keywords:</span>
+                        <div class="keyword-chips">
+                            {% for kw in d.keywords %}
+                            <span class="kw-chip {% if kw in d.matched_keywords %}kw-chip--matched{% endif %}">
+                                {{ kw }} {% if kw in d.matched_keywords %}✓{% endif %}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="keyword-score">
+                        Matched {{ d.matched_keywords|length }} of {{ d.keywords|length }} keywords
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-lg">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

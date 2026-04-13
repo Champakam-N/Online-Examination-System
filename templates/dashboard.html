@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ExamPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, <span class="accent">{{ username }}</span></h1>
+    <p>Select a subject to begin your examination. You can attempt each subject up to 3 times. Best score will be considered.</p>
+</div>
+
+{% if error %}
+<div class="alert alert-error" style="max-width:700px; margin: 0 auto 1.5rem;">{{ error }}</div>
+{% endif %}
+
+<div class="subject-grid">
+    {% for subject in subjects %}
+    <div class="subject-card {% if subject.attempted %}subject-card--done{% endif %}">
+        <div class="subject-icon">
+            {% if subject.name == 'Python' %}🐍
+            {% elif subject.name == 'Java' %}☕
+            {% elif subject.name == 'OS' %}💻
+            {% elif subject.name == 'SQL' %}🗄
+            {% else %}⚡
+            {% endif %}
+        </div>
+        <h3 class="subject-name">{{ subject.name }}</h3>
+        <div class="subject-meta">
+            <span>{{ subject.attempt_count }}/3 Attempts Used</span> · 
+            <span>{{ subject.attempts_left }} Left</span>
+        </div>
+        {% if subject.attempted %}
+            <div class="subject-badge">🔒 No Attempts Left</div>
+        {% else %}
+            <a href="{{ url_for('start_exam', subject=subject.name) }}" class="btn btn-subject">
+              Start Exam →
+            </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="info-box">
+    <strong>📌 Exam Rules</strong>
+    <ul>
+        <li>Each exam has 11 MCQ + 11 Writing questions</li>
+        <li>Time limit: 22 minutes — exam auto-submits when time runs out</li>
+        <li>Each subject can be attempted up to 3 times</li>
+        <li>If you score 100%, further attempts are blocked</li>
+        <li>Best score will be considered</li>
+        <li>MCQ = 1 point each · Writing = partial marks based on keywords</li>
+    </ul>
+</div>
+{% endblock %}

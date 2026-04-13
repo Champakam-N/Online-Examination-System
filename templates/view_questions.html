@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Questions — Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>All <span class="accent">Questions</span></h1>
+    <p>{{ questions|length }} questions found.</p>
+</div>
+
+<div class="admin-nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-back">← Dashboard</a>
+    <a href="{{ url_for('add_question') }}" class="btn btn-sm">+ Add Question</a>
+</div>
+
+<!-- Filter -->
+<form method="GET" class="filter-bar">
+    <label>Filter by Subject:</label>
+    {% for s in subjects %}
+    <a href="{{ url_for('view_questions', subject=s) }}"
+       class="filter-chip {% if selected == s %}filter-chip--active{% endif %}">{{ s }}</a>
+    {% endfor %}
+</form>
+
+{% if questions %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Subject</th>
+                <th>Type</th>
+                <th>Question</th>
+                <th>Answer / Keywords</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for q in questions %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><span class="tag tag-subject">{{ q.subject }}</span></td>
+                <td><span class="tag tag-{{ 'mcq' if q.question_type == 'MCQ' else 'writing' }}">{{ q.question_type }}</span></td>
+                <td class="q-text">{{ q.question_text }}</td>
+                <td class="q-answer">
+                    {% if q.question_type == 'MCQ' %}
+                        <b>Correct: {{ q.correct_answer }}</b><br>
+                        <small>A: {{ q.option_a }} | B: {{ q.option_b }} | C: {{ q.option_c }} | D: {{ q.option_d }}</small>
+                    {% else %}
+                        <small>{{ q.correct_answer }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_question', qid=q.id) }}"
+                          onsubmit="return confirm('Delete this question?')">
+                        <button type="submit" class="btn-delete">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>No questions found. <a href="{{ url_for('add_question') }}">Add some questions</a> to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

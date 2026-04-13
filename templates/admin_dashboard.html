@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — ExamPortal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Admin <span class="accent">Dashboard</span></h1>
+    <p>Welcome back, <strong>{{ admin }}</strong>. Manage your examination system from here.</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-num">{{ total_users }}</div>
+        <div class="stat-label">Registered Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-num">{{ total_questions }}</div>
+        <div class="stat-label">Total Questions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-num">{{ total_exams }}</div>
+        <div class="stat-label">Exams Conducted</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-actions-grid">
+    <a href="{{ url_for('add_question') }}" class="admin-action-card">
+        <div class="aac-icon">➕</div>
+        <div class="aac-title">Add Question</div>
+        <div class="aac-desc">Add MCQ or Writing questions to any subject</div>
+    </a>
+    <a href="{{ url_for('view_questions') }}" class="admin-action-card">
+        <div class="aac-icon">📚</div>
+        <div class="aac-title">View Questions</div>
+        <div class="aac-desc">Browse and manage all exam questions</div>
+    </a>
+    <a href="{{ url_for('view_users') }}" class="admin-action-card">
+        <div class="aac-icon">👤</div>
+        <div class="aac-title">View Users</div>
+        <div class="aac-desc">See all registered students and their activity</div>
+    </a>
+    <a href="{{ url_for('view_results') }}" class="admin-action-card">
+        <div class="aac-icon">📈</div>
+        <div class="aac-title">View Results</div>
+        <div class="aac-desc">Review all exam submissions and scores</div>
+    </a>
+</div>
+{% endblock %}

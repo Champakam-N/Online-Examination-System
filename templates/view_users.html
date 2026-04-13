@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Users — Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Registered <span class="accent">Users</span></h1>
+    <p>{{ users|length }} users registered on the platform.</p>
+</div>
+
+<div class="admin-nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-back">← Dashboard</a>
+</div>
+
+{% if users %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Exams Taken</th>
+                <th>Registered At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                <a href="{{ url_for('user_details', user_id=u.id) }}">
+                    <strong>{{ u.username }}</strong>
+                </a>
+                </td>
+                <td>{{ u.email }}</td>
+                <td>
+                    <span class="badge">{{ u.exam_count }}</span>
+                </td>
+                <td>{{ u.created_at[:16] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">👥</div>
+    <p>No users registered yet.</p>
+</div>
+{% endif %}
+{% endblock %}
